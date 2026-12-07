@@ -282,6 +282,91 @@ test('Should support media types', async t => {
   t.assert.deepStrictEqual(JSON.parse(response.payload), { answer: 42 })
 })
 
+test('Should fall back to the match-all media type', async t => {
+  const fastify = Fastify()
+  await fastify.register(plugin)
+
+  fastify.route({
+    method: 'GET',
+    url: '/',
+    schema: {
+      response: {
+        '2xx': {
+          content: {
+            '*/*': {
+              schema: {
+                type: 'object',
+                properties: {
+                  answer: { type: 'number' }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    handler: async (req) => {
+      return { answer: req.query.answer === 'invalid' ? 'invalid' : 42 }
+    }
+  })
+
+  const valid = await fastify.inject({ method: 'GET', url: '/' })
+  t.assert.strictEqual(valid.statusCode, 200)
+  t.assert.deepStrictEqual(JSON.parse(valid.payload), { answer: 42 })
+
+  const invalid = await fastify.inject({ method: 'GET', url: '/?answer=invalid' })
+  t.assert.strictEqual(invalid.statusCode, 500)
+  t.assert.deepStrictEqual(JSON.parse(invalid.payload), {
+    code: 'FST_RESPONSE_VALIDATION_FAILED_VALIDATION',
+    statusCode: 500,
+    error: 'Internal Server Error',
+    message: 'response/answer must be number'
+  })
+})
+
+test('Should prefer the exact media type over the match-all one', async t => {
+  const fastify = Fastify()
+  await fastify.register(plugin)
+
+  fastify.route({
+    method: 'GET',
+    url: '/',
+    schema: {
+      response: {
+        '2xx': {
+          content: {
+            'application/b+json': {
+              schema: {
+                type: 'object',
+                properties: {
+                  answer: { type: 'number' }
+                }
+              }
+            },
+            '*/*': {
+              schema: {
+                type: 'object',
+                properties: {
+                  answer: { type: 'boolean' }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    handler: async (_req, reply) => {
+      reply.header('Content-Type', 'application/b+json')
+      return { answer: 42 }
+    }
+  })
+
+  const response = await fastify.inject({ method: 'GET', url: '/' })
+
+  t.assert.strictEqual(response.statusCode, 200)
+  t.assert.deepStrictEqual(JSON.parse(response.payload), { answer: 42 })
+})
+
 test('Should check anyOf Schema', async t => {
   const fastify = Fastify()
   await fastify.register(plugin)
