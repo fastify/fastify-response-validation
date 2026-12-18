@@ -141,7 +141,7 @@ function schemaErrorsText (errors) {
 }
 
 module.exports = fp(fastifyResponseValidation, {
-  fastify: '5.x',
+  fastify: '6.x',
   name: '@fastify/response-validation'
 })
 module.exports.default = fastifyResponseValidation
