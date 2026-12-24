@@ -1,6 +1,6 @@
 {
   "name": "@fastify/response-validation",
-  "version": "3.0.6",
+  "version": "4.0.0-rc.0",
   "description": "A simple plugin that enables response validation for Fastify.",
   "main": "index.js",
   "type": "commonjs",
