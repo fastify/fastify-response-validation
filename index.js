@@ -86,26 +86,29 @@ function fastifyResponseValidation (fastify, opts, next) {
         return
       }
 
-      if (validate !== undefined) {
-        // Per media type validation
-        if (validate.constructor === Object) {
-          const mediaName = reply.getHeader('content-type').split(';', 1)[0]
-          // Like Fastify, fall back to the match-all media type
-          const validateMedia = validate[mediaName] || validate['*/*']
-          if (validateMedia == null) {
-            next(new NoSchemaDefinedError(`media type ${mediaName}`))
-            return
-          }
-          validate = validateMedia
-        }
+      if (validate === undefined) {
+        reply.serializer(JSON.stringify)
+        return next()
+      }
 
-        const valid = validate(payload)
-        if (!valid) {
-          const err = new ReplyValidationFailError(schemaErrorsText(validate.errors))
-          err.validation = validate.errors
-          reply.code(err.statusCode)
-          return next(err)
+      // Per media type validation
+      if (validate.constructor === Object) {
+        const mediaName = reply.getHeader('content-type').split(';', 1)[0]
+        // Like Fastify, fall back to the match-all media type
+        const validateMedia = validate[mediaName] || validate['*/*']
+        if (validateMedia == null) {
+          next(new NoSchemaDefinedError(`media type ${mediaName}`))
+          return
         }
+        validate = validateMedia
+      }
+
+      const valid = validate(payload)
+      if (!valid) {
+        const err = new ReplyValidationFailError(schemaErrorsText(validate.errors))
+        err.validation = validate.errors
+        reply.code(err.statusCode)
+        return next(err)
       }
 
       next()
