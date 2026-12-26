@@ -86,6 +86,11 @@ function fastifyResponseValidation (fastify, opts, next) {
         return
       }
 
+      if (validate === undefined) {
+        reply.serializer(JSON.stringify)
+        return next()
+      }
+
       if (validate !== undefined) {
         // Per media type validation
         if (validate.constructor === Object) {
