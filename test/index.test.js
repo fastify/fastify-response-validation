@@ -83,7 +83,7 @@ test('Should check only the assigned status code', async t => {
     url: '/',
     schema: {
       response: {
-        '3xx': {
+        '2xx': {
           type: 'object',
           properties: {
             answer: { type: 'number' }
@@ -91,7 +91,8 @@ test('Should check only the assigned status code', async t => {
         }
       }
     },
-    handler: async () => {
+    handler: async (_req, reply) => {
+      reply.code(400)
       return { answer: '42' }
     }
   })
@@ -101,7 +102,7 @@ test('Should check only the assigned status code', async t => {
     url: '/'
   })
 
-  t.assert.strictEqual(response.statusCode, 200)
+  t.assert.strictEqual(response.statusCode, 400)
   t.assert.deepStrictEqual(JSON.parse(response.payload), { answer: '42' })
 })
 
