@@ -101,8 +101,13 @@ test('Should check only the assigned status code', async t => {
     url: '/'
   })
 
-  t.assert.strictEqual(response.statusCode, 200)
-  t.assert.deepStrictEqual(JSON.parse(response.payload), { answer: '42' })
+  t.assert.strictEqual(response.statusCode, 500)
+  t.assert.deepStrictEqual(JSON.parse(response.payload), {
+    statusCode: 500,
+    code: 'FST_ERR_MISSING_SERIALIZATION_FN',
+    error: 'Internal Server Error',
+    message: 'Missing serialization function. Key "200"'
+  })
 })
 
 /**
