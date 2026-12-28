@@ -44,8 +44,12 @@ function fastifyResponseValidation (fastify, opts, next) {
     if (routeOpts.responseValidation === false) return
     if (routeOpts.schema?.response) {
       const responseStatusCodeValidation = routeOpts.responseStatusCodeValidation || opts.responseStatusCodeValidation || false
-      routeOpts.preSerialization = routeOpts.preSerialization || []
-      routeOpts.preSerialization.push(buildHook(routeOpts.schema.response, responseStatusCodeValidation))
+      // preSerialization may be a single function or an array. Build a new array so
+      // that an array shared between routes is not mutated.
+      routeOpts.preSerialization = [].concat(
+        routeOpts.preSerialization || [],
+        buildHook(routeOpts.schema.response, responseStatusCodeValidation)
+      )
     }
   }
 
